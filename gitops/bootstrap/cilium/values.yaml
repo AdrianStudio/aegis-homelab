@@ -44,3 +44,11 @@ l2announcements:
 k8sClientRateLimit:
   qps: 10
   burst: 20
+
+# Hubble: network flow observability. Relay aggregates the 3 nodes; UI shows the service map.
+# The UI has no authentication: reach it with kubectl port-forward until it sits behind the Gateway (roadmap step 3).
+hubble:
+  relay:
+    enabled: true
+  ui:
+    enabled: true
