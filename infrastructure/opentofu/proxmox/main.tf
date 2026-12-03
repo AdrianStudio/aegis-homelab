@@ -46,6 +46,17 @@ resource "proxmox_virtual_environment_vm" "talos" {
     ssd          = true
   }
 
+  # Data disk for Kubernetes persistent volumes (mounted by Talos, used by local-path-provisioner)
+  disk {
+    datastore_id = each.value.datastore
+    interface    = "scsi1"
+    file_format  = "raw"
+    size         = 50
+    discard      = "on"
+    iothread     = true
+    ssd          = true
+  }
+
   network_device {
     bridge = "vmbr0"
   }
