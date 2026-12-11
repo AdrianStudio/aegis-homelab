@@ -1,0 +1,16 @@
+# Lan access to Uptime Kuma on a fixed IP from Cilium LoadBalancer pool.
+apiVersion: v1
+kind: Service
+metadata:
+  name: uptime-kuma
+  namespace: uptime-kuma
+  annotations:
+    lbipam.cilium.io/ips: "192.168.1.50" # fixed, so bookmarks don't break
+spec:
+  type: LoadBalancer
+  selector:
+    app: uptime-kuma
+  ports:
+    - name: http
+      port: 80 # what you open in the browser
+      targetPort: http # the containers port 3001

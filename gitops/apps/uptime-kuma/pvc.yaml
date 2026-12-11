@@ -1,0 +1,11 @@
+# Persistent storage for /app/data (SQLite database with monitors and history).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: uptime-kuma-data
+  namespace: uptime-kuma
+spec:
+  accessModes: [ReadWriteOnce] # mounted by one node at a time
+  resources:
+    requests:
+      storage: 2Gi

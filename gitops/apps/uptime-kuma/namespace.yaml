@@ -1,0 +1,9 @@
+# Uptime Kuma: uptime monitoring for LAN services and websites.
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: uptime-kuma
+  labels:
+    # Enforce the strictest Pod Security level: the app must run as non-root with no extra privileges.
+    pod-security.kubernetes.io/enforce: restricted
