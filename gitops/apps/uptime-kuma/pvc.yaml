@@ -4,6 +4,9 @@ kind: PersistentVolumeClaim
 metadata:
   name: uptime-kuma-data
   namespace: uptime-kuma
+  annotations:
+    # Argo CD must never delete this volume, even if it disappears from Git: it holds the app's data.
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
 spec:
   accessModes: [ReadWriteOnce] # mounted by one node at a time
   resources:
