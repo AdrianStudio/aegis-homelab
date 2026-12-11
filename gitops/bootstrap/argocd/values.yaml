@@ -11,3 +11,8 @@ server:
 # No single sign-on for now: log in with the local admin user.
 dex:
   enabled: false
+
+# Let kustomization.yaml files render Helm charts (helmCharts:), e.g cert-manager or kube-prometheus-stack.
+configs:
+  cm:
+    kustomize.buildOptions: --enable-helm
