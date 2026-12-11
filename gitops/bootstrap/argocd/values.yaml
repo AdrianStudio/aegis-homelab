@@ -1,0 +1,13 @@
+# Argo CD: GitOps controller. Installed with Helm from the DevBox (bootstrap layer, like Cilium);
+# after that it deploys everything under gitops/platform and gitops/apps from GitHub.
+
+# Web UI and API on a fixed LAN IP from the Cilium pool (HTTPS with a self-signed cert until roadmap step 3).
+server:
+  service:
+    type: LoadBalancer
+    annotations:
+      lbipam.cilium.io/ips: "192.168.1.51"
+
+# No single sign-on for now: log in with the local admin user.
+dex:
+  enabled: false
