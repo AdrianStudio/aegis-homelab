@@ -29,7 +29,7 @@ data "talos_machine_configuration" "controlplane" {
         image = "factory.talos.dev/nocloud-installer/${var.talos_schematic_id}:${var.talos_version}"
       }
       provisioning = {
-        diskSelector = { match = "disk.dev_path == \"/dev/sda\"" } # the VM's only disk (checked with: talosctl get disks)
+        diskSelector = { match = "disk.dev_path == \"/dev/sda\"" } # The system disk (scsi0)
       }
     }),
     # Kubernetes API VIP, held by one control plane at a time.
@@ -50,6 +50,17 @@ data "talos_machine_configuration" "controlplane" {
       apiVersion = "v1alpha1"
       kind       = "KubeNodeConfig"
       labels     = { "node-role.kubernetes.io/control-plane" = "" }
+    }),
+    # Data volume on the second disk, mounted at /var/mnt/local-path-provisioner for persistent volumes.
+    yamlencode({
+      apiVersion = "v1alpha1"
+      kind       = "UserVolumeConfig"
+      name       = "local-path-provisioner"
+      provisioning = {
+        diskSelector = { match = "disk.dev_path == \"/dev/sdb\"" } # The data disk (scsi1)
+        minSize      = "40GB"
+      }
+      filesystem = { type = "xfs" }
     }),
   ]
 }
