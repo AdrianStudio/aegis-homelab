@@ -1,0 +1,5 @@
+# Shared entry point for every web app: the Gateway and its wildcard certificate.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gateway
