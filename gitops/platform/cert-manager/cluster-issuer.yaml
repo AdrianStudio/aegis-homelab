@@ -1,0 +1,17 @@
+# Let's Encrypt (production) with the ACME DNS-01 challenge on Cloudflare:
+# works for LAN-only hostnames and wildcards, nothing is exposed to the internet.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: letsencrypt-account-key # created by cert-manager: the Let's Encrypt account key
+    solvers:
+      - dns01:
+          cloudflare:
+            apiTokenSecretRef:
+              name: cloudflare-api-token # created by hand (not in Git) until External Secrets, roadmap step 4
+              key: api-token
