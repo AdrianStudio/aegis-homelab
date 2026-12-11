@@ -1,0 +1,19 @@
+# cert-manager: issues and renews TLS certificates (Let's Encrypt, DNS-01 challange through Cloudflare).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - namespace.yaml
+
+helmCharts:
+  - name: cert-manager
+    repo: https://charts.jetstack.io
+    version: v1.21.3
+    releaseName: cert-manager
+    namespace: cert-manager
+    valuesInline:
+      crds:
+        enabled: true # install the CRDs with the chart (kept even if the chart is removed)
+      # Check DNS-01 records against public resolvers: Pi-hole will anser *.lab.loianx.dev locally and hide them.
+      dns01RecursiveNameservers: "1.1.1.1:53,1.0.0.1:53"
+      dns01RecursiveNameserversOnly: true
