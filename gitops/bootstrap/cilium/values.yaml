@@ -52,3 +52,7 @@ hubble:
     enabled: true
   ui:
     enabled: true
+
+# Gateway API: one LoadBalancer IP for every web app, routed by hostname, with HTTPS (needs the CRDs in ../gateway-api).
+gatewayAPI:
+  enabled: true
