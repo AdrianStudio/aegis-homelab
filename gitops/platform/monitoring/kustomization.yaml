@@ -1,0 +1,59 @@
+# kube-prometheus-stack: Prometheus, Grafana, Alertmanager, node-exporter and kube-state-metrics.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - namespace.yaml
+
+helmCharts:
+  - name: kube-prometheus-stack
+    repo: https://prometheus-community.github.io/helm-charts
+    version: 96.2.1
+    releaseName: kube-prometheus-stack
+    namespace: monitoring
+    includeCRDs: true # the Prometheus operator CRDs live in the chart's crds/ folder.
+    valuesInline:
+      crds:
+        enabled: true
+
+      # Not on this cluster: Cilium replaces kube-proxy
+      kubeProxy:
+        enabled: false
+      # Talos only exposes these metrics on localhost: enabled in step 5.2 with a Talos patch.
+      kubeEtcd:
+        enabled: false
+      kubeControllerManager:
+        enabled: false
+      kubeScheduler:
+        enabled: false
+
+      prometheus:
+        prometheusSpec:
+          retention: 15d
+          # Scrape every ServiceMonitor/PodMonitor/rule in the cluster, not only the ones from this chart.
+          serviceMonitorSelectorNilUsesHelmValues: false
+          podMonitorSelectorNilUsesHelmValues: false
+          ruleSelectorNilUsesHelmValues: false
+          storageSpec:
+            volumeClaimTemplate:
+              spec:
+                accessModes: [ReadWriteOnce]
+                resources:
+                  requests:
+                    storage: 20Gi
+
+      grafana:
+        admin:
+          existingSecret: grafana-admin # created by hand (not in Git) until External Secrets, roadmap step 4
+        persistence:
+          enabled: true # keep dashboards and users made in the UI
+          size: 2Gi
+        testFramework:
+          enabled: false # Helm test pod, not used with Argo CD
+        route:
+          main:
+            enabled: true
+            hostnames: [grafana.lab.lorianx.dev]
+            parentRefs:
+              - name: lab
+                namespace: gateway

@@ -1,0 +1,8 @@
+# Monitoring: Prometheus, Grafana and Alertmanager.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
+  labels:
+    # node-exporter reads the host (hostNetwork, hostPID, host filesystem): only "privileged" allows it.
+    pod-security.kubernetes.io/enforce: privileged
