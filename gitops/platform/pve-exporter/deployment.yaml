@@ -46,3 +46,9 @@ spec:
               memory: 64Mi
             limits:
               memory: 128Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp # writable scratch space: the root filesystem is read-only
+      volumes:
+        - name: tmp
+          emptyDir: {}
