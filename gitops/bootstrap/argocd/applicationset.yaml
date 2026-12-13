@@ -32,3 +32,5 @@ spec:
         automated:
           prune: true # remove from the cluster what is removed from Git
           selfHeal: true # undo manual changes made with kubectl
+        syncOptions:
+          - ServerSideApply=true # big CRDs (e.g. Prometheus operator) don't fit client-side apply
