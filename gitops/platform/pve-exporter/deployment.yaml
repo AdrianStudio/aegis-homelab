@@ -1,0 +1,48 @@
+# Prometheus exporter for Proxmox VE: reads the Proxmox API with the read-only token (PVEAuditor).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pve-exporter
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pve-exporter
+  template:
+    metadata:
+      labels:
+        app: pve-exporter
+    spec:
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: pve-exporter
+          image: prompve/prometheus-pve-exporter:3.12.0
+          ports:
+            - name: metrics
+              containerPort: 9221
+          env:
+            - name: PVE_USER
+              value: prometheus@pve
+            - name: PVE_TOKEN_NAME
+              value: exporter
+            - name: PVE_TOKEN_VALUE
+              valueFrom:
+                secretKeyRef:
+                  name: pve-exporter # created by hand (not in Git) until External Secrets, roadmap step 4
+                  key: token-value
+            - name: PVE_VERIFY_SSL
+              value: "false" # Proxmox uses its own self-signed certificate
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
