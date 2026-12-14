@@ -62,6 +62,25 @@ data "talos_machine_configuration" "controlplane" {
       }
       filesystem = { type = "xfs" }
     }),
+    # Control plane metrics for Prometheus: listen on every interface, not only on localhost.
+    yamlencode({
+      apiVersion = "v1alpha1"
+      kind       = "KubeControllerManagerConfig"
+      extraArgs  = { "bind-address" = "0.0.0.0" } # metrics on :10257 (HTTPS, needs a token)
+    }),
+    yamlencode({
+      apiVersion = "v1alpha1"
+      kind       = "KubeSchedulerConfig"
+      extraArgs  = { "bind-address" = "0.0.0.0" } # metrics on :10259 (HTTPS, needs a token)
+    }),
+    # etcd has no document of its own in Talos 1.14: it is still part of the legacy v1alpha1 config.
+    yamlencode({
+      cluster = {
+        etcd = {
+          extraArgs = { "listen-metrics-urls" = "http://0.0.0.0:2381" } # metrics only, plain HTTP
+        }
+      }
+    }),
   ]
 }
 
