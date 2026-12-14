@@ -34,3 +34,6 @@ talosconfig
 kubeconfig
 *.kubeconfig
 _out/
+
+# Helm charts downloaded by kustomize --enable-helm (cache, not source)
+gitops/**/charts/
