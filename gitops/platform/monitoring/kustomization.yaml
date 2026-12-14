@@ -5,6 +5,19 @@ kind: Kustomization
 resources:
   - namespace.yaml
 
+# Dashboards as code: the Grafana sidecar loads every ConfigMap labelled grafana_dashboard=1.
+configMapGenerator:
+  - name: dashboard-homelab-overview
+    namespace: monitoring
+    files:
+      - dashboards/homelab-overview.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: Homelab # Grafana folder the dashboard goes into
+
 helmCharts:
   - name: kube-prometheus-stack
     repo: https://prometheus-community.github.io/helm-charts
@@ -52,6 +65,11 @@ helmCharts:
           size: 2Gi
         testFramework:
           enabled: false # Helm test pod, not used with Argo CD
+        sidecar:
+          dashboards:
+            folderAnnotation: grafana_folder # put each dashboard in the folder named by this annotation
+            provider:
+              foldersFromFilesStructure: true
         route:
           main:
             enabled: true
