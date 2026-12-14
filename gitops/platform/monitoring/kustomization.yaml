@@ -32,13 +32,14 @@ helmCharts:
       # Not on this cluster: Cilium replaces kube-proxy
       kubeProxy:
         enabled: false
-      # Talos only exposes these metrics on localhost: enabled in step 5.2 with a Talos patch.
+      # Control plane metrics: Talos listens on all interfaces (patch in infrastructure/opentofu/proxmox/talos.tf).
+      # Static pods have no selectable Service, so the chart creates Endpoints with the node IPs.
       kubeEtcd:
-        enabled: false
+        endpoints: [192.168.1.41, 192.168.1.42, 192.168.1.43]
       kubeControllerManager:
-        enabled: false
+        endpoints: [192.168.1.41, 192.168.1.42, 192.168.1.43]
       kubeScheduler:
-        enabled: false
+        endpoints: [192.168.1.41, 192.168.1.42, 192.168.1.43]
 
       prometheus:
         prometheusSpec:
