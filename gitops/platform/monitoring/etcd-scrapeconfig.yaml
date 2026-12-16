@@ -1,0 +1,17 @@
+# etcd metrics from each Talos node (plain HTTP, metrics only).
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: etcd
+  namespace: monitoring
+spec:
+  staticConfigs:
+    - targets:
+        - 192.168.1.41:2381 # talos-01
+        - 192.168.1.42:2381 # talos-02
+        - 192.168.1.43:2381 # talos-03
+  metricsPath: /metrics
+  relabelings:
+    # Same job name the chart's etcd alerts and dashboard expect.
+    - targetLabel: job
+      replacement: kube-etcd

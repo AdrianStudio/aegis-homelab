@@ -4,6 +4,7 @@ kind: Kustomization
 
 resources:
   - namespace.yaml
+  - etcd-scrapeconfig.yaml
 
 # Dashboards as code: the Grafana sidecar loads every ConfigMap labelled grafana_dashboard=1.
 configMapGenerator:
@@ -33,13 +34,16 @@ helmCharts:
       kubeProxy:
         enabled: false
       # Control plane metrics: Talos listens on all interfaces (patch in infrastructure/opentofu/proxmox/talos.tf).
-      # Static pods have no selectable Service, so the chart creates Endpoints with the node IPs.
+      # Argo CD ignores Endpoints objects, so no "endpoints" list here:
+      # controller-manager and scheduler are static pods, found by their "component" label.
+      kubeControllerManager: {}
+      kubeScheduler: {}
+      # etcd is a Talos service, not a pod: scraped by etcd-scrapeconfig.yaml. Keep the chart's etcd alerts and dashboard.
       kubeEtcd:
-        endpoints: [192.168.1.41, 192.168.1.42, 192.168.1.43]
-      kubeControllerManager:
-        endpoints: [192.168.1.41, 192.168.1.42, 192.168.1.43]
-      kubeScheduler:
-        endpoints: [192.168.1.41, 192.168.1.42, 192.168.1.43]
+        service:
+          enabled: false
+        serviceMonitor:
+          enabled: false
 
       prometheus:
         prometheusSpec:
