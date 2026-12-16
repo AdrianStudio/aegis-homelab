@@ -15,6 +15,11 @@ server:
         namespace: gateway
     hostnames:
       - argocd.lab.lorianx.dev
+  # Metrics for Prometheus: a metrics Service plus a ServiceMonitor.
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
 
 # No single sign-on for now: log in with the local admin user.
 dex:
@@ -27,3 +32,25 @@ configs:
   # TLS ends at the Gateway: ArgoCD serves plain HTTP inside the cluster.
   params:
     server.insecure: true
+
+# Metrics for the other Argo CD components (sync status, Git and Helm operations, notifications).
+controller:
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+repoServer:
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+applicationSet:
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+notifications:
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
